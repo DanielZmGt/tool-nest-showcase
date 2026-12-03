@@ -1,0 +1,67 @@
+{
+  "name": "tool-nest",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "start": "next start",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "clean": "next clean",
+    "create-users": "node create-user.mjs",
+    "security:audit": "npm audit --omit=dev --audit-level=high",
+    "security:sbom": "cyclonedx-npm --ignore-npm-errors --output-format JSON --output-file sbom.json",
+    "build": "npm run security:audit && npm run security:sbom && next build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.91.1",
+    "@google/generative-ai": "^0.24.1",
+    "@hookform/resolvers": "^5.2.2",
+    "@supabase/ssr": "^0.9.0",
+    "@supabase/supabase-js": "^2.99.2",
+    "@vercel/analytics": "^2.0.1",
+    "autoprefixer": "^10.4.27",
+    "clsx": "^2.1.1",
+    "jose": "^6.2.1",
+    "lucide-react": "^0.577.0",
+    "motion": "^12.37.0",
+    "next": "^16.2.6",
+    "postcss": "^8.5.10",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "tailwind-merge": "^3.5.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@cyclonedx/cyclonedx-npm": "^6.0.1",
+    "@playwright/test": "^1.59.1",
+    "@tailwindcss/postcss": "4.2.1",
+    "@types/node": "^25",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "9.39.4",
+    "eslint-config-next": "16.2.6",
+    "eslint-plugin-security": "^3.0.1",
+    "supabase": "^2.80.0",
+    "tailwindcss": "4.2.1",
+    "typescript": "5.9.3",
+    "vitest": "^4.1.11"
+  },
+  "overrides": {
+    "ws": "^8.21.0",
+    "postcss": "^8.5.10",
+    "eslint": "9.39.4",
+    "eslint-plugin-import": {
+      "eslint": "9.39.4"
+    },
+    "eslint-plugin-react": {
+      "eslint": "9.39.4"
+    },
+    "eslint-plugin-react-hooks": {
+      "eslint": "9.39.4"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "9.39.4"
+    }
+  }
+}

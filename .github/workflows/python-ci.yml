@@ -1,0 +1,76 @@
+name: Python CI
+
+on:
+  push:
+    branches: [master, main, Dev]
+  pull_request:
+    branches: [master, main, Dev]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install ruff
+        run: pip install ruff==0.15.10
+
+      - name: Ruff check
+        run: ruff check modules/backend-services scripts
+
+  audit:
+    runs-on: ubuntu-latest
+    # Advisory, not blocking — new CVEs land on upstream packages all the time
+    # and shouldn't gate merges. Review the report on each run.
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        requirements:
+          - requirements.txt
+          - modules/backend-services/statement-tagger/requirements.txt
+          - modules/backend-services/excel-consolidator/requirements.txt
+          - modules/backend-services/iva-import-generator/requirements.txt
+          - modules/backend-services/pdf-consolidator/requirements.txt
+          - modules/backend-services/sat-description-extractor/requirements.txt
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install pip-audit
+        run: pip install pip-audit==2.7.3
+
+      - name: Audit ${{ matrix.requirements }}
+        run: pip-audit --strict --requirement ${{ matrix.requirements }}
+
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: modules/backend-services/statement-tagger
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-spa poppler-utils
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run pytest
+        env:
+          SHARED_SECRET_KEY: test-ci-secret
+        run: pytest -q
